@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>きょうの一本（仮）｜uchutune LABO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --ink: #1f1f1f;
+    --sub: #6b6862;
+    --line: #1f1f1f;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;
+    line-height: 1.8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 20px 32px;
+  }
+  main { width: 100%; max-width: 420px; flex: 1; }
+  h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  .lead {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    color: var(--sub);
+    text-align: center;
+  }
+  .grid {
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .choice {
+    appearance: none;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 4px;
+    padding: 28px 8px;
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .choice:last-child:nth-child(odd) { grid-column: span 2; }
+  .choice:active { background: var(--ink); color: var(--bg); }
+
+  #result { display: none; }
+  .tag {
+    display: inline-block;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    border: 1px solid var(--line);
+    padding: 2px 12px;
+    border-radius: 999px;
+  }
+  .card {
+    margin-top: 20px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 4px;
+    padding: 32px 22px;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    animation: fade .35s ease;
+  }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.7;
+  }
+  .read {
+    display: block;
+    margin-top: 24px;
+    text-align: center;
+    background: var(--ink);
+    color: var(--bg);
+    text-decoration: none;
+    padding: 14px;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  .row {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .ghost {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 12px 4px;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .empty { color: var(--sub); font-size: 0.95rem; }
+  footer {
+    margin-top: 40px;
+    font-size: 0.75rem;
+    color: var(--sub);
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+<main>
+  <section id="start">
+    <h1>きょうの一本</h1>
+    <p class="lead">気になるものをひとつ選ぶと、<br>noteから一本、ランダムに出てきます。</p>
+    <div class="grid" id="choices"></div>
+  </section>
+
+  <section id="result">
+    <span class="tag" id="tag"></span>
+    <div class="card" id="card"></div>
+    <div class="row">
+      <button class="ghost" id="again">もう一本</button>
+      <button class="ghost" id="back">選びなおす</button>
+    </div>
+  </section>
+</main>
+<footer>uchutune LABO</footer>
+
+<script>
+// 記事リストは notes.json から読む（毎日マガジンから自動で追加される）
+const ORDER = ["仕事", "AI", "エッセイ", "創作", "お金"];
+let NOTES = {};
+
+
+
+const $ = (id) => document.getElementById(id);
+let current = null;
+let lastIndex = -1;
+
+function buildButtons() {
+  const names = ORDER.filter((n) => NOTES[n]).concat(Object.keys(NOTES).filter((n) => !ORDER.includes(n)));
+  names.forEach((name) => {
+    const b = document.createElement("button");
+    b.className = "choice";
+    b.textContent = name;
+    b.addEventListener("click", () => { current = name; lastIndex = -1; draw(); });
+    $("choices").appendChild(b);
+  });
+}
+
+fetch("notes.json?" + Date.now())
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((data) => {
+    for (const k in data) NOTES[k] = data[k].map((n) => [n.title, n.url]);
+    buildButtons();
+  })
+  .catch(() => {
+    $("choices").innerHTML = '<p class="empty" style="grid-column: span 2; text-align:center">記事リストを読み込めませんでした。<br>少し時間をおいて開きなおしてください。</p>';
+  });
+
+function draw() {
+  const list = NOTES[current] || [];
+  $("tag").textContent = current;
+  const card = $("card");
+  card.innerHTML = "";
+  // アニメーションをやり直す
+  card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+
+  if (list.length === 0) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "ここはまだ準備中です。";
+    card.appendChild(p);
+    $("again").style.visibility = "hidden";
+  } else {
+    // 同じ記事が2回続けて出ないようにする
+    let i = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && i === lastIndex) i = (i + 1) % list.length;
+    lastIndex = i;
+    const [title, url] = list[i];
+
+    const t = document.createElement("p");
+    t.className = "title";
+    t.textContent = title;
+    const a = document.createElement("a");
+    a.className = "read";
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "noteで読む →";
+    card.append(t, a);
+    $("again").style.visibility = list.length > 1 ? "visible" : "hidden";
+  }
+  $("start").style.display = "none";
+  $("result").style.display = "block";
+  window.scrollTo(0, 0);
+}
+
+$("again").addEventListener("click", draw);
+$("back").addEventListener("click", () => {
+  $("result").style.display = "none";
+  $("start").style.display = "block";
+});
+</script>
+</body>
+</html>
