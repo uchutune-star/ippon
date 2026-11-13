@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>きょうの一本（仮）｜uchutune LABO</title>
+<title>きょうの一本｜uchutune LABO</title>
+<meta name="description" content="気になるものをひとつ選ぶと、uchutune LABOのnoteから一本、ランダムに出てきます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="きょうの一本｜uchutune LABO">
+<meta property="og:description" content="気になるものをひとつ選ぶと、uchutune LABOのnoteから一本、ランダムに出てきます。">
+<meta property="og:url" content="https://uchutune-star.github.io/ippon/">
+<meta property="og:image" content="https://uchutune-star.github.io/ippon/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
@@ -25,9 +32,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 48px 20px 32px;
+    padding: 28px 20px 32px;
   }
   main { width: 100%; max-width: 420px; flex: 1; }
+  .hero { display: block; width: 100%; height: auto; border-radius: 6px; }
   h1 {
     font-size: 1.4rem;
     font-weight: 700;
@@ -131,7 +139,7 @@
 <body>
 <main>
   <section id="start">
-    <h1>きょうの一本</h1>
+    <h1><img class="hero" src="ogp.jpg" width="1731" height="909" alt="きょうの一本　noteからランダムに一本　uchutune LABO"></h1>
     <p class="lead">気になるものをひとつ選ぶと、<br>noteから一本、ランダムに出てきます。</p>
     <div class="grid" id="choices"></div>
   </section>
